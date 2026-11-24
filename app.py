@@ -3,6 +3,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 
+from src.bulk_analysis import analyze_students
+
 # Page configuration
 st.set_page_config(
     page_title="Marks Deviation Detection",
@@ -105,6 +107,77 @@ with st.sidebar:
     )
     st.caption("Model: Decision Tree Regressor")
 
+# Bulk Student Analysis
+st.divider()
+st.header("Bulk Student Analysis")
+
+st.write(
+    "Upload a CSV or Excel file containing multiple student records "
+    "to predict external marks and identify unusual deviations."
+)
+
+uploaded_file = st.file_uploader(
+    "Upload Student Records",
+    type=["csv", "xlsx"]
+)
+
+if uploaded_file is not None:
+
+    try:
+        if uploaded_file.name.endswith(".csv"):
+            uploaded_data = pd.read_csv(uploaded_file)
+        else:
+            uploaded_data = pd.read_excel(uploaded_file)
+
+        st.subheader("Uploaded Data Preview")
+        st.dataframe(uploaded_data.head())
+
+        if st.button("Analyze All Students"):
+
+            result = analyze_students(uploaded_data, model)
+
+            st.session_state["bulk_result"] = result
+
+            st.success("Bulk analysis completed successfully!")
+
+    except Exception as e:
+        st.error(f"Error: {e}")
+
+
+if "bulk_result" in st.session_state:
+
+    result = st.session_state["bulk_result"]
+
+    st.subheader("Bulk Analysis Results")
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric("Total Records", len(result))
+
+    with col2:
+        st.metric(
+            "Flagged Records",
+            (result["Status"] == "Flagged for Review").sum()
+        )
+
+    with col3:
+        st.metric(
+            "Normal Records",
+            (result["Status"] == "Normal").sum()
+        )
+
+    st.dataframe(result, use_container_width=True)
+
+    csv_data = result.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "Download Analysis Report",
+        data=csv_data,
+        file_name="student_marks_analysis.csv",
+        mime="text/csv"
+    )
+    
 # Student input
 st.subheader("👤 Student Information")
 
