@@ -1,6 +1,8 @@
 
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.tree import plot_tree
 
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.tree import DecisionTreeRegressor
@@ -45,6 +47,12 @@ model.fit(X_train, y_train)
 # Step 7: Predict external marks
 y_pred = model.predict(X_test)
 
+print("\nFEATURE IMPORTANCE")
+print("------------------")
+
+for feature, importance in zip(X.columns, model.feature_importances_):
+    print(feature, ":", round(importance, 3))
+
 # Step 8: Evaluate model
 mae = mean_absolute_error(y_test, y_pred)
 rmse = np.sqrt(mean_squared_error(y_test, y_pred))
@@ -64,3 +72,17 @@ results = pd.DataFrame({
 
 print("\nACTUAL VS PREDICTED MARKS")
 print(results.head(10))
+
+plt.figure(figsize=(16, 8))
+
+plot_tree(
+    model,
+    feature_names=["InternalMarks"],
+    filled=True,
+    rounded=True,
+    fontsize=10
+)
+
+plt.title("Decision Tree - External Marks Prediction")
+plt.savefig("models/decision_tree.png", dpi=300, bbox_inches="tight")
+plt.show()
