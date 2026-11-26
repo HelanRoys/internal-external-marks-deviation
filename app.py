@@ -15,95 +15,195 @@ model = joblib.load("models/best_model.pkl")
 
 st.markdown("""
 <style>
+
+/* Main application */
 .stApp {
-    background: linear-gradient(135deg, #0b1220, #14243b);
-    color: white;
+    background: linear-gradient(135deg, #0a1120 0%, #101e32 55%, #142b40 100%);
+    color: #edf4fc;
 }
 
-h1, h2, h3, p, label {
-    color: white !important;
+.block-container {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    max-width: 1500px;
 }
 
+/* Typography */
+h1, h2, h3, h4, p, label {
+    color: #edf4fc !important;
+}
+
+h2 {
+    font-weight: 650;
+}
+
+h3 {
+    font-weight: 600;
+}
+
+/* Hero section */
 .hero {
     background: linear-gradient(120deg, #173b66, #126e82);
-    padding: 35px;
-    border-radius: 18px;
-    margin-bottom: 25px;
+    padding: 38px 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
     text-align: center;
+    border: 1px solid rgba(150, 210, 240, 0.18);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
 }
 
 .hero h1 {
-    font-size: 36px;
-    margin-bottom: 10px;
+    font-size: 38px;
+    font-weight: 750;
+    margin-bottom: 12px;
 }
 
 .hero p {
-    color: #d8eaf5 !important;
-    font-size: 16px;
+    color: #d5eaf5 !important;
+    font-size: 15px;
 }
 
+/* Metric cards */
 div[data-testid="stMetric"] {
-    background: #1c3049;
-    border: 1px solid #31516e;
-    padding: 20px;
-    border-radius: 14px;
+    background: linear-gradient(145deg, #1b3049, #203c58);
+    border: 1px solid #355673;
+    padding: 22px;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+    transition: 0.2s ease;
 }
 
+div[data-testid="stMetric"]:hover {
+    border-color: #21b6c5;
+    transform: translateY(-2px);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #b7cce0 !important;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #ffffff !important;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+/* Forms */
 div[data-testid="stForm"] {
     background: #17283e;
     padding: 25px;
     border: 1px solid #31516e;
-    border-radius: 15px;
+    border-radius: 16px;
 }
 
-.stButton button {
-    background: #16a6b6;
+/* Buttons */
+.stButton button,
+.stDownloadButton button,
+div[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(100deg, #128fa3, #16a6b6);
     color: white;
     border: none;
-    border-radius: 9px;
-    padding: 10px 22px;
-    font-weight: bold;
-    width: 100%;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-weight: 650;
+    transition: 0.2s ease;
 }
 
-.stButton button:hover {
-    background: #128596;
+.stButton button:hover,
+.stDownloadButton button:hover,
+div[data-testid="stFormSubmitButton"] button:hover {
+    background: #087b91;
     color: white;
+    border: none;
 }
 
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #101e32, #142b40);
+    border-right: 1px solid #29445f;
+}
+
+section[data-testid="stSidebar"] h1 {
+    color: #5ed4df !important;
+    font-size: 25px;
+}
+
+/* Dataframe */
+div[data-testid="stDataFrame"] {
+    border: 1px solid #355673;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* File uploader */
+div[data-testid="stFileUploader"] {
+    background: #17283e;
+    border: 1px dashed #4c7897;
+    border-radius: 14px;
+    padding: 15px;
+}
+
+/* Alerts */
 div[data-testid="stAlert"] {
     border-radius: 12px;
 }
 
+/* Divider */
+hr {
+    border-color: #29445f;
+}
+
+/* Footer */
 .footer {
     text-align: center;
     color: #9aafc5;
-    padding: 25px;
+    padding: 30px;
     font-size: 13px;
 }
+
 </style>
 """, unsafe_allow_html=True)
 
-
 # Sidebar
+if "page" not in st.session_state:
+    st.session_state["page"] = "Student Analysis"
+
 with st.sidebar:
-    st.title("🎓 Project Menu")
-    st.write("Marks Deviation Detection System")
+
+    st.title("🎓 Marks Analytics")
+
+    st.caption("Student Marks Deviation Detection")
+
     st.divider()
 
-    if st.button("Student Analysis"):
+    st.markdown("### NAVIGATION")
+
+    if st.button(
+        "📊 Student Analysis",
+        use_container_width=True,
+        type="primary" if st.session_state["page"] == "Student Analysis" else "secondary"
+    ):
         st.session_state["page"] = "Student Analysis"
 
-    if st.button("Model Visualization"):
+    if st.button(
+        "🌳 Model Visualization",
+        use_container_width=True,
+        type="primary" if st.session_state["page"] == "Model Visualization" else "secondary"
+    ):
         st.session_state["page"] = "Model Visualization"
 
-    if "page" not in st.session_state:
-        st.session_state["page"] = "Student Analysis"
+    st.divider()
 
-    page = st.session_state["page"]
+    st.markdown("### MODEL INFORMATION")
+
+    st.caption("Algorithm: Decision Tree Regressor")
+    st.caption("Prediction: External Marks")
 
     st.divider()
-    st.caption("Model: Decision Tree Regressor")
+
+    st.caption("Machine Learning Project")
+
+page = st.session_state["page"]
 
 
 # Student Analysis Page
@@ -154,82 +254,101 @@ if page == "Student Analysis":
         except Exception as e:
             st.error(f"Error: {e}")
 
-    if "bulk_result" in st.session_state:
+        if "bulk_result" in st.session_state:
 
-        result = st.session_state["bulk_result"]
+            result = st.session_state["bulk_result"]
 
-        st.subheader("Bulk Analysis Results")
+            st.subheader("Bulk Analysis Results")
 
-        col1, col2, col3 = st.columns(3)
+            col1, col2, col3 = st.columns(3)
 
-        with col1:
-            st.metric("Total Records", len(result))
+            with col1:
+                st.metric("Total Records", len(result))
 
-        with col2:
-            st.metric(
-                "Flagged Records",
-                (result["Status"] == "Flagged for Review").sum()
+            with col2:
+                st.metric(
+                    "Flagged Records",
+                    (result["Status"] == "Flagged for Review").sum()
+                )
+
+            with col3:
+                st.metric(
+                    "Normal Records",
+                    (result["Status"] == "Normal").sum()
+                )
+
+            st.dataframe(result, width="stretch")
+
+            csv_data = result.to_csv(index=False).encode("utf-8")
+
+            st.download_button(
+                 "Download Analysis Report",
+                data=csv_data,
+                file_name="student_marks_analysis.csv",
+                mime="text/csv"
             )
 
-        with col3:
-            st.metric(
-                "Normal Records",
-                (result["Status"] == "Normal").sum()
+            st.divider()
+            st.subheader("📊 Student Deviation Graph")
+
+            chart_data = result.copy()
+
+            chart_data["Record"] = (
+                chart_data["StudentID"].astype(str)
+                + " - "
+                + chart_data.index.astype(str)
             )
 
-        st.dataframe(result, width="stretch")
+            fig = px.bar(
+                chart_data,
+                x="Record",
+                y="Deviation",
+                color="Status",
+                color_discrete_map={
+                    "Normal": "#19b5a5",
+                    "Flagged for Review": "#ff647c"
+                },
+                hover_data={
+                    "StudentID": True,
+                    "PredictedMarks": ":.2f",
+                    "ExternalMarks": ":.2f",
+                    "Deviation": ":.2f",
+                    "Status": True,
+                    "Record": False
+                },
+                title="Student Marks Deviation Overview",
+                labels={
+                    "Record": "Student Record",
+                    "Deviation": "Absolute Deviation (Marks)"
+                }
+            )
 
-        csv_data = result.to_csv(index=False).encode("utf-8")
+            fig.add_hline(
+                y=15,
+                line_dash="dash",
+                line_color="#f5c76b",
+                annotation_text="Review Threshold: 15",
+                annotation_position="top right"
+            )
 
-        st.download_button(
-            "Download Analysis Report",
-            data=csv_data,
-            file_name="student_marks_analysis.csv",
-            mime="text/csv"
-        )
+            fig.update_layout(
+                template="plotly_dark",
+                height=480,
+                paper_bgcolor="#17283e",
+                plot_bgcolor="#17283e",
+                font=dict(family="Arial", color="#eaf2fa", size=12),
+                title_font_size=20,
+                margin=dict(l=25, r=25, t=65, b=40),
+                xaxis=dict(showticklabels=False, title="Student Records"),
+                yaxis=dict(
+                    title="Absolute Deviation (Marks)",
+                    gridcolor="#30465c"
+                ),
+                legend_title_text="Analysis Status",
+                bargap=0.25
+            )
 
-        st.divider()
-        st.subheader("📊 Student Deviation Graph")
-
-        chart_data = result.copy()
-
-        chart_data["Record"] = (
-            chart_data["StudentID"].astype(str)
-            + " - "
-            + chart_data.index.astype(str)
-        )
-
-        fig = px.bar(
-            chart_data,
-            x="Record",
-            y="Deviation",
-            color="Status",
-            color_discrete_map={
-                "Normal": "#16a6b6",
-                "Flagged for Review": "#ff5c5c"
-            },
-            title="Actual vs Predicted Marks Deviation",
-            labels={
-                "Record": "Student Record",
-                "Deviation": "Absolute Deviation (Marks)"
-            }
-        )
-
-        fig.add_hline(
-            y=15,
-            line_dash="dash",
-            line_color="white",
-            annotation_text="Threshold: 15 marks"
-        )
-
-        fig.update_layout(
-            xaxis_tickangle=-45,
-            template="plotly_dark",
-            height=500
-        )
-
-        st.plotly_chart(fig, width="stretch")
-
+            st.plotly_chart(fig, width="stretch")
     # Individual Student Analysis
     st.divider()
     st.subheader("👤 Individual Student Information")
